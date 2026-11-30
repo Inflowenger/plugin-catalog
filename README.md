@@ -42,6 +42,7 @@ them.
 | [Playwright](plugins/playwright.md) **(beta)** | `Playwright` | 5 | Node | Any host | [@Venapce](https://github.com/Venapce) | [playwright](https://github.com/Venapce/playwright) |
 | [Postgres](plugins/postgres.md) | `POSTGRES` | 3 | Go | Any host | [@FloMorphic](https://github.com/FloMorphic) | [postgres-plugin](https://github.com/FloMorphic/postgres-plugin) |
 | [Qdrant](plugins/qdrant.md) | `QDRANT` | 7 | Node | Any host | [@Inflowenger](https://github.com/Inflowenger) | [qdrant-plugin](https://github.com/Inflowenger/qdrant-plugin) |
+| [Qwen (OpenConnector)](plugins/qwen-oc.md) | `Qwen (OpenConnector)` | 4 | Node | FloMorphic ★ | [@FloMorphic](https://github.com/FloMorphic) | [qwen-oc](https://github.com/FloMorphic/qwen-oc) |
 | [Redis](plugins/redis.md) **(review)** | `REDIS` | 22 | Node | Any host | [@FloMorphic](https://github.com/FloMorphic) | [redis-plugin](https://github.com/Inflowenger/redis-plugin) |
 | [Scrapli](plugins/scrapli.md) **(beta)** | `SCRAPLI` | 2 | Python | Any host | [@Inflowenger](https://github.com/Inflowenger) | [scrapli-plugin](https://github.com/Inflowenger/scrapli-plugin) |
 | [Telegram (OpenConnector)](plugins/telegram-oc.md) | `Telegram (OpenConnector)` | 5 | Go | FloMorphic ★ | [@mehdi-shokohi](https://github.com/mehdi-shokohi) | [telegram-oc-plugin](https://github.com/mehdi-shokohi/telegram-oc-plugin) |
@@ -56,7 +57,8 @@ what moves it to `beta`.
 on any product that implements the protocol. A **★** marks a plugin that also
 needs a **host-specific service** and therefore runs on that platform alone:
 [Gmail](plugins/gmail-oc.md), [Google Workspace](plugins/google-oc.md),
-[Telegram](plugins/telegram-oc.md) and
+[Telegram](plugins/telegram-oc.md),
+[Qwen (OpenConnector)](plugins/qwen-oc.md) and
 [GitHub (OpenConnector)](plugins/github-oc.md) reach FloMorphic's central
 **Connect / OpenConnector** proxy over the `flomorphic.svc.oc.*` NATS subjects,
 which only FloMorphic provides. The dependency is recorded as `hostDependency` in
@@ -188,6 +190,7 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | 1 | [docs/concepts.md](docs/concepts.md) | What a plugin node is, and the six things it can do. Read once. |
 | 2 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order. |
 | 3 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
+| 3b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — compile a Vue/React bundle, embed or serve it, wire `FormBuilder.renderer`. Runnable reference: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
 | 4 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
 | 5 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
 | 6 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |

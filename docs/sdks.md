@@ -39,11 +39,13 @@ read the Go implementation alongside it.
 | `inflow.v1.<PLUGIN_ID>.@intro` | request/reply | `{name, author, version, settings?}` |
 | `inflow.v1.<PLUGIN_ID>.@settings` | request/reply | the settings `FormBuilder` |
 | `inflow.v1.<PLUGIN_ID>.@actions` | request/reply | the action list |
-| `inflow.v1.<PLUGIN_ID>.<ACTION>.@form` | request/reply | `{submit_to, jsonschema, jsonui}` |
+| `inflow.v1.<PLUGIN_ID>.<ACTION>.@form` | request/reply | `{submit_to, jsonschema, jsonui, renderer?}` |
 | `inflow.v1.<PLUGIN_ID>.<ACTION>` | job | init handshake, then commands |
 | `inflow.v1.<PLUGIN_ID>.<METHOD>` | request/reply | any JSON value (meta RPC) |
 
-A `FormBuilder` is three strings: `submit_to`, `jsonschema`, `jsonui`. Handler
+A `FormBuilder` is `submit_to`, `jsonschema`, `jsonui`, and an optional
+`renderer` object for code UIs (Vue/React/JS bundles). Without `renderer`, hosts
+use JSON Forms. See [custom-form-renderers.md](custom-form-renderers.md). Handler
 functions must be excluded from serialization — in Go they carry `json:"-"`,
 because a function field makes the marshal fail and the reply is then silently
 dropped. Whatever your language, make sure the served payloads contain data only.
