@@ -10,6 +10,11 @@ Today the **only production host** that runs code renderers is
 Any other product that implements `inflowv1` can add the same packages; until it
 does, custom renderers simply fall back to the declarative form.
 
+**Compile guest bundles (plugin authors):** public npm CLI
+[`@inflowenger/ui-compile`](https://www.npmjs.com/package/@inflowenger/ui-compile) —
+`npx @inflowenger/ui-compile ./ui`. Decision tree:
+[inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md).
+
 ---
 
 ## How it fits the protocol
@@ -43,6 +48,10 @@ only the live browser fetch path.
 ---
 
 ## SDK support (all three languages)
+
+**Go:** custom renderers require **`go-plugin-sdk` v0.2.9** or newer (`sdkv1.Renderer`,
+`formkit.MustRendererFS`, `RendererURL`, …). Install with
+`go get github.com/Inflowenger/go-plugin-sdk@v0.2.9`.
 
 | Capability | Go (`formkit`) | Node (`formkit`) | Python (`formkit`) |
 |------------|----------------|------------------|-------------------|
@@ -78,7 +87,15 @@ The guest receives a **`ctx`** from `@inflowenger/plugin-sandbox/guest`:
 
 ### 2. Compile to one ES module
 
-From `inflow-js`:
+**Preferred — npm in your plugin repo** (no inflow-js clone):
+
+```sh
+npm install -D @inflowenger/ui-compile
+npx @inflowenger/ui-compile ./ui
+# → ui/renderer-vue.js
+```
+
+Or from a full `inflow-js` checkout:
 
 ```sh
 pnpm --filter @inflowenger/lab build:guests
@@ -93,6 +110,17 @@ Vite library settings that matter (see
 - **One entry per bundle** — a shared chunk breaks both sandboxes
 
 Copy `vue.js` into your plugin repo, e.g. `ui/renderer-vue.js`.
+
+Or from your plugin root (with `inflow-js` on disk):
+
+```sh
+export INFLOW_JS=/path/to/inflow-js
+"$INFLOW_JS/scripts/compile-guest-bundle.sh"
+```
+
+With an **inflow-js** checkout you can instead run
+[`scripts/compile-guest-bundle.sh`](https://github.com/Inflowenger/inflow-js/blob/master/scripts/compile-guest-bundle.sh)
+from your plugin root (same outcome).
 
 ### 3. Attach to the action form (Go)
 
@@ -180,4 +208,6 @@ Same compile pattern: framework source in `lab/guests/react.ts` /
 - [plugin-sandbox (wiki)](https://github.com/Inflowenger/inflow-wiki/blob/main/book/04-frontend/plugin-sandbox.md) — host integration
 - [plugin-sandbox package](https://github.com/Inflowenger/inflow-js/tree/master/packages/plugin-sandbox) — guest API, allow-list, lab
 - [inflow-js lab — Sandboxed renderers page](https://github.com/Inflowenger/inflow-js/tree/master/lab) — compare `jsonforms` / `remote` / `iframe` side by side
+- [@inflowenger/ui-compile](https://github.com/Inflowenger/inflow-js/tree/master/packages/ui-compile) — npm CLI (`npx @inflowenger/ui-compile ./ui`)
+- [inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md) — full decision tree (declarative vs code renderer)
 - [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample) — runnable Go plugin with all renderer modes

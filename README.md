@@ -119,7 +119,10 @@ point:
 - **Its own UI** — every action carries a form (JSON Schema + UI Schema) that the
   drawer renders, so users configure your node visually. Fields can call back
   into the plugin while the form is open, so a picker shows what *this* account
-  can actually see.
+  can actually see. Declarative forms use SDK `formkit`; custom Vue/React UI uses
+  [`@inflowenger/ui-compile`](https://github.com/Inflowenger/inflow-js/tree/master/packages/ui-compile)
+  (`npx @inflowenger/ui-compile ./ui`) — see
+  [inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md).
 - **Context access** — read and write the running flow's shared context by JSON
   path, mid-execution.
 - **Flow control** — stream progress, finish a job, route outbound ports, or end
@@ -180,7 +183,7 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | | Install | Start here |
 |---|---|---|
 | **Node.js / TypeScript** | `npm install @inflowenger/node-plugin-sdk` | [`node-plugin-sdk`](https://github.com/Inflowenger/node-plugin-sdk) · [cookbook](https://github.com/Inflowenger/node-plugin-sdk/blob/main/cookbook.md) |
-| **Go** | `go get github.com/Inflowenger/go-plugin-sdk@latest` | [`go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) · [cookbook](https://github.com/Inflowenger/go-plugin-sdk/blob/main/cookbook.md) |
+| **Go** | `go get github.com/Inflowenger/go-plugin-sdk@v0.2.9` | [`go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) (v0.2.9+ for custom renderers) · [cookbook](https://github.com/Inflowenger/go-plugin-sdk/blob/main/cookbook.md) |
 | **Python** | `pip install inflowenger-plugin-sdk` | [`py-plugin-sdk`](https://github.com/Inflowenger/py-plugin-sdk) · [cookbook](https://github.com/Inflowenger/py-plugin-sdk/blob/main/cookbook.md) |
 
 ### Read in this order
@@ -190,7 +193,7 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | 1 | [docs/concepts.md](docs/concepts.md) | What a plugin node is, and the six things it can do. Read once. |
 | 2 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order. |
 | 3 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
-| 3b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — compile a Vue/React bundle, embed or serve it, wire `FormBuilder.renderer`. Runnable reference: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
+| 3b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — `npx @inflowenger/ui-compile ./ui`, embed with `MustRendererFS` / `mustRendererFile`, wire `FormBuilder.renderer`. Sample: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
 | 4 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
 | 5 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
 | 6 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |
