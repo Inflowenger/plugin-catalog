@@ -156,9 +156,8 @@ cd my-plugin
 ipd run
 ```
 
-Full loop: **[docs/plugin-dev-cli.md](docs/plugin-dev-cli.md)**. Worked sample
-with two actions and two drawer UIs (`echo` Vue, `ping` JSON Forms):
-[`plugv1`](https://github.com/FloMorphic/plugin-dev-cli/tree/main/plugv1).
+Full loop: **[docs/plugin-dev-cli.md](docs/plugin-dev-cli.md)**. The worked
+sample there builds `plugv1`: two actions, Vue on `echo`, JSON Forms on `ping`.
 The same plugin, written by hand:
 
 ```bash

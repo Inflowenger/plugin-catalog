@@ -143,17 +143,16 @@ Python.
 
 ## Worked sample: `plugv1`
 
-[`plugv1`](https://github.com/FloMorphic/plugin-dev-cli/tree/main/plugv1) is the
-checked-in sample in the CLI repo: one Go plugin, two actions, two drawer UIs.
+Build a local sample named `plugv1`: one Go plugin, two actions, two drawer UIs.
+The commands below recreate it; nothing in this walkthrough depends on a
+published sample tree.
 
 | Action | Form kind | Files | How the action serves it |
 |--------|-----------|-------|--------------------------|
-| `echo` | Vue guest | `ui/schema.json`, `ui/ui-schema.json`, `ui/vue/`, `ui/renderer-vue.js` | `formkit` + `MustRendererFS`; schema pair stays as fallback |
+| `echo` | Vue guest | `ui/echo/schema.json`, `ui-schema.json`, `vue/`, `renderer-vue.js` | `formkit` + `MustRendererFS`; schema pair stays as fallback |
 | `ping` | JSON Forms | `ui/ping/schema.json`, `ui/ping/ui-schema.json` | `FormBuilder{Jsonschema, Jsonui}` — no renderer |
 
-`echo` lives at `ui/` because it was the first form on that tree; `ipd form build`
-still compiles that layout. A new project writes `ui/<action>/` (`ui/echo/`,
-`ui/ping/`). `ipd form list` prints action → kind → path from `.ipd.yaml`.
+`ipd form list` prints action → kind → path from `.ipd.yaml`.
 
 ### Commands that make it
 
@@ -168,7 +167,7 @@ go mod tidy
 # echo → Vue guest (schema + App.vue + main.ts)
 ipd form init --kind vue --action echo -y
 npm install
-ipd form build                    # → ui/renderer-vue.js  (or ui/echo/renderer-vue.js)
+ipd form build                    # → ui/echo/renderer-vue.js
 
 # ping → declarative JSON Forms (no npm build)
 ipd form init --kind jsonforms --action ping -y
@@ -204,11 +203,11 @@ bundle.
 `form.go` embeds the files. `main.go` attaches them per action:
 
 ```go
-//go:embed ui/schema.json
-var schemaJSON []byte
-//go:embed ui/ui-schema.json
-var uiJSON []byte
-//go:embed ui/renderer-vue.js
+//go:embed ui/echo/schema.json
+var echoSchemaJSON []byte
+//go:embed ui/echo/ui-schema.json
+var echoUIJSON []byte
+//go:embed ui/echo/renderer-vue.js
 var rendererBundle embed.FS
 
 //go:embed ui/ping/schema.json
@@ -233,7 +232,7 @@ p.AddAction(sdkv1.Action{
 form := formkit.New("echo").Add(
     formkit.Text("message", "Message").Required(),
 ).Renderer(
-    formkit.MustRendererFS(rendererBundle, "ui/renderer-vue.js",
+    formkit.MustRendererFS(rendererBundle, "ui/echo/renderer-vue.js",
         formkit.Framework("vue"),
     ),
 ).Build()
@@ -309,5 +308,5 @@ FloMorphic UI, driven from the terminal. See FloMorphic API docs under
 | The same work, done by hand | [build-a-plugin.md](build-a-plugin.md) |
 | How a listed plugin is started | [run-a-plugin.md](run-a-plugin.md) |
 | Vue / React drawer UI | [custom-form-renderers.md](custom-form-renderers.md) |
-| Two actions, two form kinds | [`plugv1`](https://github.com/FloMorphic/plugin-dev-cli/tree/main/plugv1) · [worked sample](#worked-sample-plugv1) |
+| Two actions, two form kinds | [worked sample](#worked-sample-plugv1) |
 | Full CLI reference | [plugin-dev-cli README](https://github.com/FloMorphic/plugin-dev-cli) |
