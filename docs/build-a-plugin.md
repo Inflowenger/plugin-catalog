@@ -12,6 +12,12 @@ one Fractal). To stand one up locally, follow
 [getting-started](https://github.com/Inflowenger/getting-started) — the one-liner
 brings up both stacks plus the inspector panel.
 
+> **Faster path.** With FloMorphic running, [`ipd`](plugin-dev-cli.md) registers
+> the plugin, writes `.env.inflow`, scaffolds a Go / Node / Python sample, and
+> starts it: `ipd init --sdk go --name my-plugin -y && cd my-plugin && ipd run`.
+> The rest of this guide is the same work done by hand, so you can see what the
+> CLI is doing.
+
 ---
 
 ## 1. Provision the plugin
@@ -21,7 +27,10 @@ by Infra) — that is what makes its `PLUGIN_ID` reachable and scopes what it ma
 touch. Register it in the default plugins space for a single-tenant setup, or in a
 custom account when you need tenant isolation.
 
-Infra hands back three values. Put them in a dotenv file:
+On FloMorphic, `ipd register` (or `ipd init`) does this through the Extensions
+API and writes `.env.inflow` for you — see
+[plugin-dev-cli.md](plugin-dev-cli.md). By hand, Infra hands back three values.
+Put them in a dotenv file:
 
 ```env
 # .env.inflow
@@ -338,6 +347,24 @@ Those belong to the settings profile (next section) and arrive as
 `body.settings`. Worth an actual unit test — walk every action's schema and
 assert no `settings` property exists.
 
+### Custom drawer UI (Vue / React — rare)
+
+Stay on JSON Schema + `formkit` until you have proved the UI cannot be expressed
+that way. When you need a code renderer:
+
+1. Author sources under `ui/` (see [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample)),
+   or scaffold them with `ipd form init --kind vue --action <name>`.
+2. Compile: `ipd form build`, or `npm install -D @inflowenger/ui-compile` and
+   `npx @inflowenger/ui-compile ./ui`
+   (or `npx @inflowenger/ui-compile` with no args when using the sample layout).
+3. Attach with `formkit.MustRendererFS` / `mustRendererFile` — still ship `jsonschema`
+   and `jsonui` as fallback.
+
+Full guide: [custom-form-renderers.md](custom-form-renderers.md) and
+[inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md).
+Worked two-action sample (`echo` Vue, `ping` JSON Forms):
+[plugin-dev-cli.md § Worked sample](plugin-dev-cli.md#worked-sample-plugv1).
+
 ---
 
 ## 7. Declare settings (the connection form)
@@ -577,6 +604,8 @@ Then [publish it and get it listed](publishing.md).
 | How does the wire protocol actually work? | [protocol-inflowv1.md](https://github.com/Inflowenger/go-plugin-sdk/blob/main/docs/protocol-inflowv1.md) |
 | What else can a Job do? | [jobs-and-commands.md](https://github.com/Inflowenger/go-plugin-sdk/blob/main/docs/jobs-and-commands.md) |
 | How do I build a richer form? | [form-builder.md](https://github.com/Inflowenger/go-plugin-sdk/blob/main/docs/form-builder.md) |
+| Fastest local loop (register, scaffold, run, sync)? | [plugin-dev-cli.md](plugin-dev-cli.md) |
+| Vue/React drawer instead of JSON Forms? | [custom-form-renderers.md](custom-form-renderers.md) · `npx @inflowenger/ui-compile ./ui` · `ipd form build` |
 | A field depends on another field, or on the account | [dependent-fields.md](dependent-fields.md) |
 | The service is already in oomol OpenConnector — build an `-oc` plugin | [skills/oc-plugin](../skills/oc-plugin/SKILL.md) |
 | Show me a full worked example | [examples.md](https://github.com/Inflowenger/go-plugin-sdk/blob/main/docs/examples.md) · [the Jira plugin](https://github.com/mehdi-shokohi/jira-plugin) |

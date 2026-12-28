@@ -387,3 +387,5 @@ meta call for you.
   — the renderer that implements `x-inflow-ui`, and the host-side action contract.
 - [form-builder.md](https://github.com/Inflowenger/go-plugin-sdk/blob/main/docs/form-builder.md)
   — the `FormBuilder` type and settings forms.
+- [custom-form-renderers.md](custom-form-renderers.md) — when the dialog is not
+  JSON Forms (Vue/React bundles, `plugin-sandbox`).

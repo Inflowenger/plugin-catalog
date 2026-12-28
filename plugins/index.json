@@ -339,6 +339,30 @@
       "status": "active"
     },
     {
+      "slug": "qwen-oc",
+      "name": "Qwen (OpenConnector)",
+      "node": "Qwen (OpenConnector)",
+      "description": "OCR and structured extraction from images (Qwen3.5-OCR), document analysis (Qwen-Doc-Turbo), and text and image translation (Qwen-MT), as a Qwen connection configured centrally in FloMorphic \u2192 Connect. Holds no Qwen/DashScope key; proxies each action over the flomorphic.svc.oc.* NATS subjects.",
+      "repository": "https://github.com/FloMorphic/qwen-oc",
+      "entry": "plugins/qwen-oc.md",
+      "author": "FloMorphic",
+      "sdk": "node",
+      "protocol": "inflowv1",
+      "version": "v0.1.0",
+      "categories": [
+        "ai"
+      ],
+      "actions": 4,
+      "status": "active",
+      "hostDependency": {
+        "platform": "flomorphic",
+        "service": "Connect / OpenConnector proxy",
+        "subjects": [
+          "flomorphic.svc.oc.*"
+        ]
+      }
+    },
+    {
       "slug": "redis",
       "name": "Redis",
       "node": "REDIS",

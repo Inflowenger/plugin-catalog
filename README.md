@@ -8,7 +8,8 @@ Three things live here:
 - **[`plugins/`](plugins/)** — the catalog. One entry per plugin, each pointing at
   the plugin's own repository. Plugins are not hosted here; their authors own them.
 - **[`docs/`](docs/)** — everything a plugin developer needs: the mental model, a
-  build-from-zero guide, the SDK matrix, and how to publish and get listed.
+  build-from-zero guide, the [`ipd` CLI](docs/plugin-dev-cli.md), the SDK matrix,
+  and how to publish and get listed.
 - **[`skills/`](skills/)** — the same knowledge as agent skills, for AI coding
   agents. [`oc-plugin`](skills/oc-plugin/SKILL.md) covers building an **`-oc`**
   plugin against oomol OpenConnector.
@@ -42,6 +43,7 @@ them.
 | [Playwright](plugins/playwright.md) **(beta)** | `Playwright` | 5 | Node | Any host | [@Venapce](https://github.com/Venapce) | [playwright](https://github.com/Venapce/playwright) |
 | [Postgres](plugins/postgres.md) | `POSTGRES` | 3 | Go | Any host | [@FloMorphic](https://github.com/FloMorphic) | [postgres-plugin](https://github.com/FloMorphic/postgres-plugin) |
 | [Qdrant](plugins/qdrant.md) | `QDRANT` | 7 | Node | Any host | [@Inflowenger](https://github.com/Inflowenger) | [qdrant-plugin](https://github.com/Inflowenger/qdrant-plugin) |
+| [Qwen (OpenConnector)](plugins/qwen-oc.md) | `Qwen (OpenConnector)` | 4 | Node | FloMorphic ★ | [@FloMorphic](https://github.com/FloMorphic) | [qwen-oc](https://github.com/FloMorphic/qwen-oc) |
 | [Redis](plugins/redis.md) **(review)** | `REDIS` | 22 | Node | Any host | [@FloMorphic](https://github.com/FloMorphic) | [redis-plugin](https://github.com/Inflowenger/redis-plugin) |
 | [Scrapli](plugins/scrapli.md) **(beta)** | `SCRAPLI` | 2 | Python | Any host | [@Inflowenger](https://github.com/Inflowenger) | [scrapli-plugin](https://github.com/Inflowenger/scrapli-plugin) |
 | [Telegram (OpenConnector)](plugins/telegram-oc.md) | `Telegram (OpenConnector)` | 5 | Go | FloMorphic ★ | [@mehdi-shokohi](https://github.com/mehdi-shokohi) | [telegram-oc-plugin](https://github.com/mehdi-shokohi/telegram-oc-plugin) |
@@ -56,7 +58,8 @@ what moves it to `beta`.
 on any product that implements the protocol. A **★** marks a plugin that also
 needs a **host-specific service** and therefore runs on that platform alone:
 [Gmail](plugins/gmail-oc.md), [Google Workspace](plugins/google-oc.md),
-[Telegram](plugins/telegram-oc.md) and
+[Telegram](plugins/telegram-oc.md),
+[Qwen (OpenConnector)](plugins/qwen-oc.md) and
 [GitHub (OpenConnector)](plugins/github-oc.md) reach FloMorphic's central
 **Connect / OpenConnector** proxy over the `flomorphic.svc.oc.*` NATS subjects,
 which only FloMorphic provides. The dependency is recorded as `hostDependency` in
@@ -117,7 +120,10 @@ point:
 - **Its own UI** — every action carries a form (JSON Schema + UI Schema) that the
   drawer renders, so users configure your node visually. Fields can call back
   into the plugin while the form is open, so a picker shows what *this* account
-  can actually see.
+  can actually see. Declarative forms use SDK `formkit`; custom Vue/React UI uses
+  [`@inflowenger/ui-compile`](https://github.com/Inflowenger/inflow-js/tree/master/packages/ui-compile)
+  (`npx @inflowenger/ui-compile ./ui`) — see
+  [inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md).
 - **Context access** — read and write the running flow's shared context by JSON
   path, mid-execution.
 - **Flow control** — stream progress, finish a job, route outbound ports, or end
@@ -136,6 +142,23 @@ More in **[docs/concepts.md](docs/concepts.md)**.
 ---
 
 ## Build one
+
+The fastest start, with FloMorphic running, is the Plugin Dev CLI (`ipd`). It
+registers the plugin, writes `.env.inflow`, and can scaffold a Go / Node / Python
+sample:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FloMorphic/plugin-dev-cli/main/scripts/install.sh | bash
+
+export FLOMORPHIC_API_URL=http://localhost:8025
+ipd init --sdk go --name my-plugin -y
+cd my-plugin
+ipd run
+```
+
+Full loop: **[docs/plugin-dev-cli.md](docs/plugin-dev-cli.md)**. The worked
+sample there builds `plugv1`: two actions, Vue on `echo`, JSON Forms on `ping`.
+The same plugin, written by hand:
 
 ```bash
 npm install @inflowenger/node-plugin-sdk
@@ -178,7 +201,7 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | | Install | Start here |
 |---|---|---|
 | **Node.js / TypeScript** | `npm install @inflowenger/node-plugin-sdk` | [`node-plugin-sdk`](https://github.com/Inflowenger/node-plugin-sdk) · [cookbook](https://github.com/Inflowenger/node-plugin-sdk/blob/main/cookbook.md) |
-| **Go** | `go get github.com/Inflowenger/go-plugin-sdk@latest` | [`go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) · [cookbook](https://github.com/Inflowenger/go-plugin-sdk/blob/main/cookbook.md) |
+| **Go** | `go get github.com/Inflowenger/go-plugin-sdk@v0.2.9` | [`go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) (v0.2.9+ for custom renderers) · [cookbook](https://github.com/Inflowenger/go-plugin-sdk/blob/main/cookbook.md) |
 | **Python** | `pip install inflowenger-plugin-sdk` | [`py-plugin-sdk`](https://github.com/Inflowenger/py-plugin-sdk) · [cookbook](https://github.com/Inflowenger/py-plugin-sdk/blob/main/cookbook.md) |
 
 ### Read in this order
@@ -186,11 +209,13 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | # | Doc | Why |
 |---|-----|-----|
 | 1 | [docs/concepts.md](docs/concepts.md) | What a plugin node is, and the six things it can do. Read once. |
-| 2 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order. |
-| 3 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
-| 4 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
-| 5 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
-| 6 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |
+| 2 | [docs/plugin-dev-cli.md](docs/plugin-dev-cli.md) | Install `ipd`, register with FloMorphic, scaffold, run, and sync the palette. |
+| 3 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order — the same work `ipd` automates, done by hand. |
+| 4 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
+| 4b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — `npx @inflowenger/ui-compile ./ui` or `ipd form build`, embed with `MustRendererFS` / `mustRendererFile`, wire `FormBuilder.renderer`. Sample: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
+| 5 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
+| 6 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
+| 7 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |
 
 Then go deep in the SDK's own docs — they are the normative reference. The
 concept docs are language-agnostic, so read them wherever you prefer; the Python

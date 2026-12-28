@@ -51,7 +51,9 @@ The catalog entry is a pointer; your README is where people actually land. Cover
 5. **Meta RPCs** — if you expose any.
 6. **Gotchas** — the sharp edges of the upstream API you had to work around.
    Nobody else knows them.
-7. **Development** — how to run the tests.
+7. **Development** — how to run the tests. Local register / run / form builds
+   can use [`ipd`](plugin-dev-cli.md); the `## Run` section still shows the
+   language's standard command.
 
 The [Jira plugin README](https://github.com/mehdi-shokohi/jira-plugin) is a
 worked example of this shape.

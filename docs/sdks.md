@@ -8,14 +8,16 @@ convenience — it wires the subjects, marshals the envelopes, and gives you a
 
 | Language | Package | Status |
 |----------|---------|--------|
-| **Go** | [`github.com/Inflowenger/go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) | **Stable.** The reference `inflowv1` implementation and the mainstream path — when the protocol and an SDK disagree, this one is right. v0.2.4, Go 1.27+. |
+| **Go** | [`github.com/Inflowenger/go-plugin-sdk`](https://github.com/Inflowenger/go-plugin-sdk) | **Stable.** The reference `inflowv1` implementation and the mainstream path — when the protocol and an SDK disagree, this one is right. **v0.2.9** (`FormBuilder.renderer` / `formkit` renderer helpers), Go 1.27+. |
 | **Node.js / TypeScript** | [`@inflowenger/node-plugin-sdk`](https://www.npmjs.com/package/@inflowenger/node-plugin-sdk) ([repo](https://github.com/Inflowenger/node-plugin-sdk)) | **Stable.** v0.1.9 on npm, Node 18+. Kept in step with the Go SDK, which stays the normative reference. Powers [Gmail (OpenConnector)](../plugins/gmail-oc.md). |
 | **Python** | [`inflowenger-plugin-sdk`](https://pypi.org/project/inflowenger-plugin-sdk/) ([repo](https://github.com/Inflowenger/py-plugin-sdk)) | v0.1.5 on PyPI, Python 3.11+. The Python port of the Go SDK, which stays the normative reference. |
 
 All three are available today. Go is the reference implementation, and Node.js
 (`npm i @inflowenger/node-plugin-sdk`) and Python (`pip install inflowenger-plugin-sdk`)
 track it; the four catalog plugins are built on them — three in Go, one in Node.
-See [build-a-plugin.md](build-a-plugin.md).
+See [build-a-plugin.md](build-a-plugin.md). To scaffold a sample in any of the
+three and register it with FloMorphic, use [`ipd`](plugin-dev-cli.md)
+(`ipd init --sdk go|node|python`).
 
 ---
 
@@ -39,11 +41,13 @@ read the Go implementation alongside it.
 | `inflow.v1.<PLUGIN_ID>.@intro` | request/reply | `{name, author, version, settings?}` |
 | `inflow.v1.<PLUGIN_ID>.@settings` | request/reply | the settings `FormBuilder` |
 | `inflow.v1.<PLUGIN_ID>.@actions` | request/reply | the action list |
-| `inflow.v1.<PLUGIN_ID>.<ACTION>.@form` | request/reply | `{submit_to, jsonschema, jsonui}` |
+| `inflow.v1.<PLUGIN_ID>.<ACTION>.@form` | request/reply | `{submit_to, jsonschema, jsonui, renderer?}` |
 | `inflow.v1.<PLUGIN_ID>.<ACTION>` | job | init handshake, then commands |
 | `inflow.v1.<PLUGIN_ID>.<METHOD>` | request/reply | any JSON value (meta RPC) |
 
-A `FormBuilder` is three strings: `submit_to`, `jsonschema`, `jsonui`. Handler
+A `FormBuilder` is `submit_to`, `jsonschema`, `jsonui`, and an optional
+`renderer` object for code UIs (Vue/React/JS bundles). Without `renderer`, hosts
+use JSON Forms. See [custom-form-renderers.md](custom-form-renderers.md). Handler
 functions must be excluded from serialization — in Go they carry `json:"-"`,
 because a function field makes the marshal fail and the reply is then silently
 dropped. Whatever your language, make sure the served payloads contain data only.

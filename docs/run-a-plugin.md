@@ -10,6 +10,10 @@ exactly three values — `PLUGIN_ID`, `INFRA_CRED`, `INFRA_URL` — in a `.env.i
 file (or the environment), outbound network access, and nothing else. Where the
 three values come from is in
 [build-a-plugin.md § Provision](build-a-plugin.md#1-provision-the-plugin).
+While you are **developing**, [`ipd`](plugin-dev-cli.md) can register the plugin
+and start it (`ipd register`, `ipd run`). A **listed** plugin still follows the
+rule below, so the Extensions one-liner and `plugin.sh` work on every repository
+the same way.
 
 ---
 
