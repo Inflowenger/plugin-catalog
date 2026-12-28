@@ -8,7 +8,8 @@ Three things live here:
 - **[`plugins/`](plugins/)** — the catalog. One entry per plugin, each pointing at
   the plugin's own repository. Plugins are not hosted here; their authors own them.
 - **[`docs/`](docs/)** — everything a plugin developer needs: the mental model, a
-  build-from-zero guide, the SDK matrix, and how to publish and get listed.
+  build-from-zero guide, the [`ipd` CLI](docs/plugin-dev-cli.md), the SDK matrix,
+  and how to publish and get listed.
 - **[`skills/`](skills/)** — the same knowledge as agent skills, for AI coding
   agents. [`oc-plugin`](skills/oc-plugin/SKILL.md) covers building an **`-oc`**
   plugin against oomol OpenConnector.
@@ -142,6 +143,24 @@ More in **[docs/concepts.md](docs/concepts.md)**.
 
 ## Build one
 
+The fastest start, with FloMorphic running, is the Plugin Dev CLI (`ipd`). It
+registers the plugin, writes `.env.inflow`, and can scaffold a Go / Node / Python
+sample:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FloMorphic/plugin-dev-cli/main/scripts/install.sh | bash
+
+export FLOMORPHIC_API_URL=http://localhost:8025
+ipd init --sdk go --name my-plugin -y
+cd my-plugin
+ipd run
+```
+
+Full loop: **[docs/plugin-dev-cli.md](docs/plugin-dev-cli.md)**. Worked sample
+with two actions and two drawer UIs (`echo` Vue, `ping` JSON Forms):
+[`plugv1`](https://github.com/FloMorphic/plugin-dev-cli/tree/main/plugv1).
+The same plugin, written by hand:
+
 ```bash
 npm install @inflowenger/node-plugin-sdk
 ```
@@ -191,12 +210,13 @@ method names carried over from Go: `camelCase` in Node, `snake_case` in Python.
 | # | Doc | Why |
 |---|-----|-----|
 | 1 | [docs/concepts.md](docs/concepts.md) | What a plugin node is, and the six things it can do. Read once. |
-| 2 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order. |
-| 3 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
-| 3b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — `npx @inflowenger/ui-compile ./ui`, embed with `MustRendererFS` / `mustRendererFile`, wire `FormBuilder.renderer`. Sample: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
-| 4 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
-| 5 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
-| 6 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |
+| 2 | [docs/plugin-dev-cli.md](docs/plugin-dev-cli.md) | Install `ipd`, register with FloMorphic, scaffold, run, and sync the palette. |
+| 3 | [docs/build-a-plugin.md](docs/build-a-plugin.md) | Zero to a running plugin, in order — the same work `ipd` automates, done by hand. |
+| 4 | [docs/dependent-fields.md](docs/dependent-fields.md) | Forms whose fields depend on the connected account or on each other — lookups, cascades, connection tests. Read before you design your second form. |
+| 4b | [docs/custom-form-renderers.md](docs/custom-form-renderers.md) | When JSON Forms is not enough — `npx @inflowenger/ui-compile ./ui` or `ipd form build`, embed with `MustRendererFS` / `mustRendererFile`, wire `FormBuilder.renderer`. Sample: [plugin-ui-renderer-sample](https://github.com/Inflowenger/plugin-ui-renderer-sample). |
+| 5 | [docs/sdks.md](docs/sdks.md) | Which language you can write in today. |
+| 6 | [docs/run-a-plugin.md](docs/run-a-plugin.md) | The standard start command per language, the FloMorphic Extensions one-liner and `plugin.sh`, and the README rule every listed plugin follows. |
+| 7 | [docs/publishing.md](docs/publishing.md) | Versioning, deploying, and getting listed. |
 
 Then go deep in the SDK's own docs — they are the normative reference. The
 concept docs are language-agnostic, so read them wherever you prefer; the Python

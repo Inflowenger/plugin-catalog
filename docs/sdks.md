@@ -15,7 +15,9 @@ convenience — it wires the subjects, marshals the envelopes, and gives you a
 All three are available today. Go is the reference implementation, and Node.js
 (`npm i @inflowenger/node-plugin-sdk`) and Python (`pip install inflowenger-plugin-sdk`)
 track it; the four catalog plugins are built on them — three in Go, one in Node.
-See [build-a-plugin.md](build-a-plugin.md).
+See [build-a-plugin.md](build-a-plugin.md). To scaffold a sample in any of the
+three and register it with FloMorphic, use [`ipd`](plugin-dev-cli.md)
+(`ipd init --sdk go|node|python`).
 
 ---
 

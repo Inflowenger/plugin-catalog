@@ -12,7 +12,12 @@ does, custom renderers simply fall back to the declarative form.
 
 **Compile guest bundles (plugin authors):** public npm CLI
 [`@inflowenger/ui-compile`](https://www.npmjs.com/package/@inflowenger/ui-compile) —
-`npx @inflowenger/ui-compile ./ui`. Decision tree:
+`npx @inflowenger/ui-compile ./ui`. [`ipd form init`](plugin-dev-cli.md#form-ui)
+scaffolds `ui/<action>/` and `ipd form build` runs that compiler. Worked sample
+with two actions and two form kinds (Vue `echo`, JSON Forms `ping`):
+[`plugv1`](https://github.com/FloMorphic/plugin-dev-cli/tree/main/plugv1) ·
+[plugin-dev-cli.md § Worked sample](plugin-dev-cli.md#worked-sample-plugv1).
+Decision tree:
 [inflow-js — creating-plugin-forms.md](https://github.com/Inflowenger/inflow-js/blob/master/docs/creating-plugin-forms.md).
 
 ---
